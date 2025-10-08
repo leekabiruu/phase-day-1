@@ -3,11 +3,13 @@ import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL;
+console.log("API Base URL:", API_BASE_URL);
 
 export default function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState("recruiter"); // default role
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -17,7 +19,7 @@ export default function Signup() {
       const res = await fetch(`${API_BASE_URL}/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, email, password, role }),
       });
 
       if (!res.ok) {
@@ -35,7 +37,7 @@ export default function Signup() {
       if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
 
       toast.success("Signup successful!");
-      navigate("/login"); // redirect to login
+      navigate("/login");
 
     } catch (error) {
       toast.error(error.message);
@@ -71,6 +73,17 @@ export default function Signup() {
           className="w-full px-4 py-2 rounded bg-[#0D1B2A] border border-cyan-400 text-white"
           required
         />
+
+        {/* ✅ Role selection added here */}
+        <select
+          value={role}
+          onChange={(e) => setRole(e.target.value)}
+          className="w-full px-4 py-2 rounded bg-[#0D1B2A] border border-cyan-400 text-white"
+          required
+        >
+          <option value="recruiter">Recruiter</option>
+          <option value="interviewee">Interviewee</option>
+        </select>
 
         <button
           type="submit"
